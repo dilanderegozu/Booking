@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="HotelCore.BusinessLayer/HotelCore.BusinessLayer.csproj" />
+  <Project Path="HotelCore.DtoLayer/HotelCore.DtoLayer.csproj" />
+  <Project Path="HotelCore.WebUI/HotelCore.WebUI.csproj" />
+</Solution>

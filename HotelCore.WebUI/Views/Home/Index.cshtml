@@ -1,0 +1,168 @@
+﻿@model HotelCore.DtoLayer.BookingDtos.HotelSearchDto
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<section class="dc-hero">
+    <div class="dc-hero__overlay"></div>
+
+    <div class="dc-container dc-hero__content">
+        <h1 class="dc-hero__title">
+            Dünyanın En Seçkin<br />
+            Konaklamalarını Keşfedin
+        </h1>
+
+        <p class="dc-hero__subtitle">
+            Premium otelleri karşılaştırın, en avantajlı fiyatları yakalayın ve
+            unutulmaz seyahatlerinizi tek platform üzerinden planlayın.
+        </p>
+
+        <form class="dc-search" asp-controller="Booking" asp-action="Index" method="get">
+            <div class="dc-search__row">
+
+                <div class="dc-search__field dc-search__field--wide">
+                    <label for="destination">DESTİNASYON</label>
+                    <span class="dc-search__icon dc-search__icon--pin"></span>
+                    <input id="destination"
+                           name="destination"
+                           type="text"
+                           placeholder="Nereye gitmek istiyorsunuz?"
+                           value="@Model?.Destination" />
+                </div>
+
+                <div class="dc-search__field">
+                    <label for="checkIn">GİRİŞ</label>
+                    <span class="dc-search__icon dc-search__icon--plane"></span>
+                    <input id="checkIn"
+                           name="checkIn"
+                           type="date"
+                           value="@Model?.CheckIn?.ToString("yyyy-MM-dd")" />
+                </div>
+
+                <div class="dc-search__field">
+                    <label for="checkOut">ÇIKIŞ</label>
+                    <span class="dc-search__icon dc-search__icon--plane"></span>
+                    <input id="checkOut"
+                           name="checkOut"
+                           type="date"
+                           value="@Model?.CheckOut?.ToString("yyyy-MM-dd")" />
+                </div>
+
+            </div>
+
+            <div class="dc-search__row">
+
+                <div class="dc-search__field">
+                    <label for="adults">YETİŞKİN</label>
+                    <span class="dc-search__icon dc-search__icon--person"></span>
+                    <input id="adults"
+                           name="adults"
+                           type="number"
+                           min="1"
+                           value="@(Model?.Adults ?? 2)" />
+                </div>
+
+                <div class="dc-search__field">
+                    <label for="children">ÇOCUK</label>
+                    <span class="dc-search__icon dc-search__icon--child"></span>
+                    <input id="children"
+                           name="children"
+                           type="number"
+                           min="0"
+                           placeholder="Seçiniz"
+                           value="@Model?.Children" />
+                </div>
+
+                <div class="dc-search__field">
+                    <label for="rooms">ODA</label>
+                    <span class="dc-search__icon dc-search__icon--bed"></span>
+                    <input id="rooms"
+                           name="rooms"
+                           type="number"
+                           min="1"
+                           value="@(Model?.Rooms ?? 1)" />
+                </div>
+
+                <button type="submit" class="dc-btn dc-btn--primary dc-search__submit">
+                    <span class="dc-search__icon dc-search__icon--search"></span>
+                    Otel Ara
+                </button>
+
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="dc-why">
+    <div class="dc-container dc-why__layout">
+
+        <div class="dc-why__intro">
+            <span class="dc-why__eyebrow">Avantajlarımız</span>
+            <h2>Neden StaySphere?</h2>
+            <p>
+                Dünyanın dört bir yanındaki seçkin otelleri,
+                güvenli rezervasyon deneyimi ve en iyi fiyatlarla buluşturuyoruz.
+            </p>
+        </div>
+
+        <ol class="dc-directory">
+
+            <li class="dc-directory__item">
+                <span class="dc-directory__num">I</span>
+                <div>
+                    <h3>Binlerce Premium Otel</h3>
+                    <p>
+                        Lüks resortlardan şehir otellerine kadar özenle seçilmiş
+                        binlerce tesisi tek platformda keşfedin.
+                    </p>
+                </div>
+            </li>
+
+            <li class="dc-directory__item">
+                <span class="dc-directory__num">II</span>
+                <div>
+                    <h3>En İyi Fiyat Garantisi</h3>
+                    <p>
+                        Güncel kampanyaları karşılaştırın, en avantajlı teklifleri
+                        yakalayın ve güvenle rezervasyon yapın.
+                    </p>
+                </div>
+            </li>
+
+            <li class="dc-directory__item">
+                <span class="dc-directory__num">III</span>
+                <div>
+                    <h3>Akıllı Otel Önerileri</h3>
+                    <p>
+                        Yapay zeka destekli öneriler sayesinde bütçenize ve
+                        beklentilerinize en uygun oteller saniyeler içinde karşınıza çıkar.
+                    </p>
+                </div>
+            </li>
+
+        </ol>
+
+    </div>
+</section>
+
+<section class="dc-cta">
+    <span class="dc-cta__mark" aria-hidden="true">&#8221;</span>
+
+    <div class="dc-container dc-cta__inner">
+
+        <div class="dc-cta__copy">
+            <h2>Bir Sonraki Seyahatinizi Bugün Planlayın</h2>
+            <p>
+                Dünyanın en popüler destinasyonlarındaki otelleri keşfedin,
+                fiyatları karşılaştırın ve dakikalar içinde rezervasyonunuzu tamamlayın.
+            </p>
+        </div>
+
+        <a class="dc-btn dc-btn--light"
+           asp-controller="Hotels"
+           asp-action="Index">
+            Otelleri Keşfet →
+        </a>
+
+    </div>
+</section>

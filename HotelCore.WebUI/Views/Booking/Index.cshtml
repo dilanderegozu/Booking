@@ -1,0 +1,269 @@
+﻿@model HotelCore.DtoLayer.BookingDtos.HotelListPageViewModel
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    ViewData["Title"] = "Otel Arama Sonuçları";
+    var s = Model?.SearchCriteria;
+}
+
+<section class="dc-results">
+    <div class="dc-container dc-results__topbar">
+        <div class="dc-results__summary">
+            <h2>@s?.Destination</h2>
+           
+        </div>
+
+        <a class="dc-btn dc-btn--outline" asp-controller="Home" asp-action="Index">
+            Aramayı Düzenle
+        </a>
+    </div>
+
+    <div class="dc-container dc-results__layout">
+        <form method="get" asp-action="Index" class="dc-filters">
+
+    
+            <input type="hidden" name="Destination" value="@s?.Destination" />
+            <input type="hidden" name="DestId" value="@s?.DestId" />
+            <input type="hidden" name="CheckIn" value="@s?.CheckIn?.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="CheckOut" value="@s?.CheckOut?.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="Adults" value="@s?.Adults" />
+            <input type="hidden" name="Rooms" value="@s?.Rooms" />
+
+            <div class="dc-filters__head">
+                <div class="dc-filters__head-left">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 6h16M7 12h10M10 18h4"></path>
+                    </svg>
+                    <h3>Filtreler</h3>
+                </div>
+
+                <a asp-action="Index"
+                   asp-route-destination="@s?.Destination"
+                   asp-route-destId="@s?.DestId"
+                   asp-route-checkIn="@s?.CheckIn?.ToString("yyyy-MM-dd")"
+                   asp-route-checkOut="@s?.CheckOut?.ToString("yyyy-MM-dd")"
+                   asp-route-adults="@s?.Adults"
+                   asp-route-rooms="@s?.Rooms"
+                   class="dc-filters__reset">
+                    Temizle
+                </a>
+            </div>
+
+  
+
+            <div class="dc-filters__group">
+
+                <label>Gecelik Fiyat (USD)</label>
+
+                <div class="dc-filters__range">
+
+                    <div class="dc-filters__range-input">
+                        <span>$</span>
+                        <input type="number"
+                               name="minPrice"
+                               placeholder="0"
+                               value="@Context.Request.Query["minPrice"]" />
+                    </div>
+
+                    <span class="dc-filters__range-dash">—</span>
+
+                    <div class="dc-filters__range-input">
+                        <span>$</span>
+                        <input type="number"
+                               name="maxPrice"
+                               placeholder="9999"
+                               value="@Context.Request.Query["maxPrice"]" />
+                    </div>
+
+                </div>
+
+            </div>
+
+     
+
+            <div class="dc-filters__group">
+
+            
+
+                @for (int star = 5; star >= 1; star--)
+                {
+                    <label class="dc-filters__star-row">
+
+                        <span class="dc-filters__star-left">
+
+                            <input type="checkbox"
+                                   name="stars"
+                                   value="@star"
+                            @(Context.Request.Query["stars"].Contains(star.ToString()) ? "checked" : null) />
+
+                            @for (int i = 0; i < star; i++)
+                            {
+                                <svg viewBox="0 0 24 24"
+                                     width="14"
+                                     height="14"
+                                     fill="#F5B50A">
+                                    <path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z" />
+                                </svg>
+                            }
+
+                        </span>
+
+                      
+
+                    </label>
+                }
+
+            </div>
+
+     
+            <div class="dc-filters__group">
+
+                <label>Minimum Puan</label>
+
+                <div class="dc-filters__chips">
+
+                    @foreach (var score in new[] { 6, 7, 8, 9 })
+                    {
+                        <label class="dc-chip">
+
+                            <input type="radio"
+                                   name="minScore"
+                                   value="@score"
+                            @(Context.Request.Query["minScore"] == score.ToString() ? "checked" : null) />
+
+                            <span>@score+</span>
+
+                        </label>
+                    }
+
+                </div>
+
+            </div>
+
+
+
+            <div class="dc-filters__group">
+
+                <label>Sıralama</label>
+
+                <select name="sortBy">
+
+                    <option value="">Varsayılan (Popülerlik)</option>
+
+                    <option value="price_asc"
+                            selected="@(Context.Request.Query["sortBy"] == "price_asc")">
+                        Fiyat ↑
+                    </option>
+
+                    <option value="price_desc"
+                            selected="@(Context.Request.Query["sortBy"] == "price_desc")">
+                        Fiyat ↓
+                    </option>
+
+                    <option value="rating"
+                            selected="@(Context.Request.Query["sortBy"] == "rating")">
+                        En Yüksek Puan
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="dc-filters__count">
+
+                <span>Gösterilen</span>
+
+                <strong>@(Model?.Results?.Hotels?.Count ?? 0)</strong>
+
+                <span>/ @(Model?.Results?.TotalResults ?? 0) Otel</span>
+
+            </div>
+
+       
+
+            <div class="dc-filter-actions">
+
+                <button type="submit" class="dc-btn dc-btn--primary w-100">
+                    Filtrele
+                </button>
+
+                <a asp-action="Index"
+                   asp-route-destination="@s?.Destination"
+                   asp-route-destId="@s?.DestId"
+                   asp-route-checkIn="@s?.CheckIn?.ToString("yyyy-MM-dd")"
+                   asp-route-checkOut="@s?.CheckOut?.ToString("yyyy-MM-dd")"
+                   asp-route-adults="@s?.Adults"
+                   asp-route-rooms="@s?.Rooms"
+                   class="dc-btn dc-btn--outline w-100">
+                   Temizle
+                </a>
+
+            </div>
+
+        </form>
+
+        <div class="dc-results__main">
+            <div class="dc-results__grid">
+                @if (Model?.Results?.Hotels == null || !Model.Results.Hotels.Any())
+                {
+                    <p class="dc-results__empty">Bu kriterlere uygun otel bulunamadı.</p>
+                }
+                else
+                {
+                    @foreach (var hotel in Model.Results.Hotels)
+                    {
+                        <div class="dc-hotel-card">
+                            <div class="dc-hotel-card__image">
+                                <img src="@hotel.ThumbnailUrl" alt="@hotel.Name" />
+                                <span class="dc-hotel-card__score">@hotel.ReviewScore.ToString("0.0") ★ @hotel.ReviewScoreWord</span>
+                                <button type="button" class="dc-hotel-card__heart" aria-label="Kaydet">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 5.5 5.5 5.5 0 0 1 21.5 12c-2.5 4.6-9.5 9-9.5 9Z" /></svg>
+                                </button>
+                            </div>
+                            <div class="dc-hotel-card__body">
+                                <h3>@hotel.Name</h3>
+                                <span class="dc-hotel-card__location">
+                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.3" /></svg>
+                                    @hotel.City, @hotel.CountryName
+                                </span>
+                                <div class="dc-hotel-card__stars">
+                                    @string.Concat(Enumerable.Repeat("★", hotel.StarRating))
+                                </div>
+                                <div class="dc-hotel-card__footer">
+                                    <div>
+                                        <span class="dc-hotel-card__label">GECELİK</span>
+                                        <strong>@hotel.Price.Formatted</strong>
+                                        <span class="dc-hotel-card__approx">(≈@hotel.Price.Currency)</span>
+                                    </div>
+                                    <a class="dc-btn dc-btn--primary dc-btn--sm"
+                                       asp-controller="Hotel" asp-action="Detail" asp-route-id="@hotel.HotelId">
+                                        İncele →
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            @if (Model?.Results?.TotalPages > 1)
+            {
+                <div class="dc-pagination">
+                    @for (int p = 1; p <= Model.Results.TotalPages; p++)
+                    {
+                        <a class="dc-pagination__item @(p == Model.Results.CurrentPage ? "active" : "")"
+                           asp-action="Index"
+                           asp-route-destination="@s?.Destination"
+                           asp-route-destId="@s?.DestId"
+                           asp-route-checkIn="@s?.CheckIn?.ToString("yyyy-MM-dd")"
+                           asp-route-checkOut="@s?.CheckOut?.ToString("yyyy-MM-dd")"
+                           asp-route-adults="@s?.Adults"
+                           asp-route-rooms="@s?.Rooms"
+                           asp-route-page="@p">
+                            @p
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>

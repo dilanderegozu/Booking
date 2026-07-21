@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - STAYSPHERE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <header class="dc-header">
+        <div class="dc-container dc-header__inner">
+            <a class="dc-logo" asp-controller="Booking" asp-action="Index">STAYSPHERE</a>
+            <nav class="dc-nav">
+                <a class="dc-nav__link dc-nav__link--active" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                <a class="dc-nav__link" asp-controller="Hotels" asp-action="Index">Oteller</a>
+          
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="dc-footer">
+        <div class="dc-container dc-footer__inner">
+            <div>
+                <div class="dc-logo dc-logo--footer">STAYSPHERE</div>
+                <p class="dc-footer__text">Lüks seyahat standartlarını teknoloji ve uzmanlıkla yükseltiyoruz.</p>
+            </div>
+        </div>
+        <div class="dc-footer__bottom">
+            <div class="dc-container dc-footer__bottom-inner">
+                <span>© 2026 STAYSPHERE. TÜM HAKLARI SAKLIDIR.</span>
+                <div class="dc-footer__social">
+                    <a href="#">INSTAGRAM</a>
+                    <a href="#">LINKEDIN</a>
+                    <a href="#">X</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
