@@ -1,0 +1,445 @@
+﻿@model HotelCore.DtoLayer.BookingDtos.HotelDetailPageViewModel
+@{
+    var d = Model.Detail;
+    ViewData["Title"] = d.Name;
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+
+    var photoUrls = d.Photos.Any() ? d.Photos : new List<string> { "https://placehold.co/1200x800/f3f4f6/d1d5db?text=Fotoğraf+Yok" };
+
+    var desc = d.About ?? string.Empty;
+
+    var mapEmbedUrl = $"https://maps.google.com/maps?q={d.Latitude},{d.Longitude}&t=&z=15&ie=UTF8&iwloc=&output=embed";
+    var mapOpenUrl = $"https://www.google.com/maps/search/?api=1&query={d.Latitude},{d.Longitude}";
+
+    static string FacilityIcon(string? name) => name?.ToLower() switch
+    {
+        var n when n != null && (n.Contains("pool") || n.Contains("havuz")) => "pool",
+        var n when n != null && (n.Contains("wifi") || n.Contains("internet")) => "wifi",
+        var n when n != null && n.Contains("park") => "local_parking",
+        var n when n != null && (n.Contains("restaur") || n.Contains("yemek")) => "restaurant",
+        var n when n != null && n.Contains("bar") => "local_bar",
+        var n when n != null && (n.Contains("gym") || n.Contains("fitness")) => "fitness_center",
+        var n when n != null && (n.Contains("spa") || n.Contains("hamam")) => "spa",
+        var n when n != null && (n.Contains("airport") || n.Contains("havalimanı")) => "flight",
+        var n when n != null && (n.Contains("beach") || n.Contains("plaj")) => "beach_access",
+        var n when n != null && (n.Contains("breakfast") || n.Contains("kahvaltı")) => "free_breakfast",
+        var n when n != null && (n.Contains("ac") || n.Contains("klima")) => "ac_unit",
+        var n when n != null && (n.Contains("pet") || n.Contains("evcil")) => "pets",
+        var n when n != null && n.Contains("smok") => "smoking_rooms",
+        var n when n != null && n.Contains("elevator") || n != null && n.Contains("asansör") => "elevator",
+        _ => "check_circle"
+    };
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = { theme: { extend: { colors: { primary: '#14336b' } } } };
+</script>
+<style>
+    .material-symbols-outlined {
+        font-family: 'Material Symbols Outlined';
+        font-weight: normal;
+        font-style: normal;
+        font-size: 24px;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        -webkit-font-feature-settings: 'liga';
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .detail-img {
+        transition: transform 0.7s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .img-wrap:hover .detail-img {
+        transform: scale(1.03);
+    }
+
+    .review-card {
+        transition: all 0.2s ease;
+    }
+
+        .review-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+    .facility-card {
+        transition: all 0.2s;
+    }
+
+        .facility-card:hover {
+            border-color: rgba(20,51,107,0.25);
+            background: #f8fbff;
+        }
+</style>
+
+<div class="max-w-7xl mx-auto px-6 py-8">
+
+    @* Breadcrumb *@
+    <div class="flex items-center gap-2 text-sm text-gray-400 mb-6 flex-wrap">
+        <a asp-controller="Home" asp-action="Index" class="hover:text-primary transition-colors">Ana Sayfa</a>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <a asp-controller="Booking" asp-action="Index" asp-route-destination="@d.City" class="hover:text-primary transition-colors">@d.City</a>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <span class="text-gray-700 font-medium line-clamp-1">@d.Name</span>
+    </div>
+
+    @* Başlık *@
+    <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-3xl font-black text-gray-900 mb-2 leading-tight">@d.Name</h1>
+            <div class="flex flex-wrap items-center gap-3">
+                @if (d.StarRating > 0)
+                {
+                    <div class="flex gap-0.5">
+                        @for (int s = 0; s < Math.Min(d.StarRating, 5); s++)
+                        {
+                            <span class="material-symbols-outlined text-amber-400 text-sm" style="font-variation-settings:'FILL' 1;">star</span>
+                        }
+                    </div>
+                }
+                @if (d.ReviewScore > 0)
+                {
+                    <span class="bg-primary text-white text-sm font-black px-2.5 py-0.5 rounded-lg">@d.ReviewScore.ToString("0.0")</span>
+                    <span class="text-sm text-gray-600 font-medium">@d.ReviewScoreWord &middot; @d.ReviewCount.ToString("N0") değerlendirme</span>
+                }
+                @if (!string.IsNullOrEmpty(d.Address))
+                {
+                    <span class="text-gray-300">&middot;</span>
+                    <span class="text-sm text-gray-500 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-xs">location_on</span>
+                        @d.FullAddress
+                    </span>
+                }
+            </div>
+        </div>
+        <div class="flex gap-2 flex-shrink-0">
+            <button class="flex items-center gap-2 border border-gray-200 text-gray-700 px-4 py-2 rounded-xl text-sm font-bold hover:bg-gray-50 transition-all">
+                <span class="material-symbols-outlined text-sm">share</span> Paylaş
+            </button>
+            <button class="flex items-center gap-2 border border-gray-200 text-gray-700 px-4 py-2 rounded-xl text-sm font-bold hover:text-red-500 hover:border-red-200 transition-all">
+                <span class="material-symbols-outlined text-sm">favorite</span> Kaydet
+            </button>
+        </div>
+    </div>
+
+    @* Fotoğraf Galerisi *@
+    <div class="flex flex-col md:flex-row gap-3 h-auto md:h-[440px] mb-10">
+        <div class="w-full md:flex-[3] h-[280px] md:h-full overflow-hidden rounded-2xl relative img-wrap cursor-pointer" onclick="openLightbox(0)">
+            <img class="detail-img w-full h-full object-cover" src="@photoUrls[0]" alt="@d.Name"
+                 onerror="this.src='https://placehold.co/1200x800/f3f4f6/d1d5db?text=Fotoğraf+Yok'" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none"></div>
+        </div>
+        @if (photoUrls.Count > 1)
+        {
+            <div class="w-full md:flex-[1.2] flex md:flex-col gap-3 h-[140px] md:h-full">
+                <div class="flex-1 overflow-hidden rounded-2xl img-wrap cursor-pointer" onclick="openLightbox(1)">
+                    <img class="detail-img w-full h-full object-cover" src="@photoUrls[1]"
+                         onerror="this.src='https://placehold.co/600x400/f3f4f6/d1d5db?text=Fotoğraf'" />
+                </div>
+                @if (photoUrls.Count > 2)
+                {
+                    <div class="flex-1 overflow-hidden rounded-2xl relative img-wrap cursor-pointer" onclick="openLightbox(2)">
+                        <img class="detail-img w-full h-full object-cover" src="@photoUrls[2]"
+                             onerror="this.src='https://placehold.co/600x400/f3f4f6/d1d5db?text=Fotoğraf'" />
+                        @if (photoUrls.Count > 3)
+                        {
+                            <button onclick="event.stopPropagation(); openLightbox(0)"
+                                    class="absolute inset-0 bg-black/45 flex items-center justify-center text-white font-bold text-sm hover:bg-black/55 transition-colors">
+                                +@(photoUrls.Count - 3) Fotoğraf
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    @* Ana İçerik Grid *@
+    <div class="grid grid-cols-12 gap-8 md:gap-12">
+
+        <div class="col-span-12 lg:col-span-8 space-y-12">
+
+            @* Açıklama *@
+            @if (!string.IsNullOrWhiteSpace(desc))
+            {
+                <section>
+                    <h2 class="text-2xl font-black text-gray-900 mb-4">Otel Hakkında</h2>
+                    <div class="text-gray-600 leading-relaxed" style="white-space: pre-line;">
+                        @if (desc.Length > 500)
+                        {
+                            <p id="descShort">
+                                @desc.Substring(0, 500)...
+                                <button onclick="toggleDesc()" class="text-primary font-bold hover:underline ml-1">Devamını oku</button>
+                            </p>
+                            <p id="descFull" class="hidden">
+                                @desc
+                                <button onclick="toggleDesc()" class="text-primary font-bold hover:underline ml-1">Daha az göster</button>
+                            </p>
+                        }
+                        else
+                        {
+                            <p>@desc</p>
+                        }
+                    </div>
+                </section>
+            }
+            else
+            {
+                <section>
+                    <h2 class="text-2xl font-black text-gray-900 mb-4">Otel Hakkında</h2>
+                    <p class="text-gray-400">Bu otel için açıklama bulunmuyor.</p>
+                </section>
+            }
+
+            @* Olanaklar *@
+            @if (d.Facilities.Any())
+            {
+                <section>
+                    <h2 class="text-2xl font-black text-gray-900 mb-6">Sunulan Olanaklar</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        @foreach (var f in d.Facilities.Take(18))
+                        {
+                            <div class="facility-card flex items-center gap-3 p-3.5 rounded-xl bg-white border border-gray-100 shadow-sm">
+                                <span class="material-symbols-outlined text-primary text-lg flex-shrink-0">@FacilityIcon(f.Name)</span>
+                                <span class="text-sm font-semibold text-gray-700 line-clamp-1">@f.Name</span>
+                            </div>
+                        }
+                        @if (d.Facilities.Count > 18)
+                        {
+                            <div class="facility-card flex items-center justify-center p-3.5 rounded-xl bg-primary/5 border border-primary/10 cursor-pointer">
+                                <span class="text-primary font-bold text-sm">+@(d.Facilities.Count - 18) daha</span>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+
+            @* Check-in / Check-out *@
+            <section class="bg-gray-50 rounded-2xl p-6 border border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="flex gap-4 items-start">
+                    <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <span class="material-symbols-outlined text-primary text-lg">login</span>
+                    </div>
+                    <div>
+                        <h4 class="font-black text-gray-900 mb-1">Check-in</h4>
+                        <p class="text-gray-700 font-semibold">@(d.CheckInFrom)'den itibaren</p>
+                    </div>
+                </div>
+                <div class="flex gap-4 items-start">
+                    <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <span class="material-symbols-outlined text-primary text-lg">logout</span>
+                    </div>
+                    <div>
+                        <h4 class="font-black text-gray-900 mb-1">Check-out</h4>
+                        <p class="text-gray-700 font-semibold">@(d.CheckOutUntil)'ye kadar</p>
+                    </div>
+                </div>
+            </section>
+
+            @* Yorumlar *@
+            @if (Model.Reviews.Any())
+            {
+                <section>
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-black text-gray-900">Misafir Yorumları</h2>
+                        @if (d.ReviewScore > 0)
+                        {
+                            <div class="flex items-center gap-3 bg-primary/5 px-4 py-2 rounded-xl">
+                                <span class="text-2xl font-black text-primary">@d.ReviewScore.ToString("0.0")</span>
+                                <div>
+                                    <p class="text-xs font-bold text-gray-700">@d.ReviewScoreWord</p>
+                                    <p class="text-xs text-gray-400">@d.ReviewCount.ToString("N0") değerlendirme</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="space-y-4">
+                        @foreach (var review in Model.Reviews.Take(5))
+                        {
+                            <div class="review-card border border-gray-100 rounded-2xl p-5 bg-white shadow-sm">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary text-sm flex-shrink-0">
+                                            @(review.ReviewerName.Length > 0 ? review.ReviewerName[0].ToString().ToUpper() : "?")
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-gray-900 text-sm">@review.ReviewerName</p>
+                                            <p class="text-xs text-gray-400">@review.ReviewerType &middot; @review.Date.ToString("yyyy-MM-dd")</p>
+                                        </div>
+                                    </div>
+                                    <span class="bg-primary text-white text-sm font-black px-2.5 py-0.5 rounded-lg flex-shrink-0">
+                                        @review.Score.ToString("0.0")
+                                    </span>
+                                </div>
+                                @if (!string.IsNullOrEmpty(review.Title))
+                                {
+                                    <p class="font-semibold text-gray-800 text-sm mb-2">@review.Title</p>
+                                }
+                                @if (!string.IsNullOrEmpty(review.Pros))
+                                {
+                                    <div class="flex items-start gap-2 mb-1">
+                                        <span class="material-symbols-outlined text-green-500 text-sm mt-0.5 flex-shrink-0">thumb_up</span>
+                                        <p class="text-sm text-gray-600">@review.Pros</p>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(review.Cons))
+                                {
+                                    <div class="flex items-start gap-2">
+                                        <span class="material-symbols-outlined text-red-400 text-sm mt-0.5 flex-shrink-0">thumb_down</span>
+                                        <p class="text-sm text-gray-600">@review.Cons</p>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+            else
+            {
+                <section>
+                    <h2 class="text-2xl font-black text-gray-900 mb-4">Misafir Yorumları</h2>
+                    <p class="text-gray-400">Bu otel için henüz yorum bulunmuyor.</p>
+                </section>
+            }
+
+            @* Konum *@
+            <section>
+                <h2 class="text-2xl font-black text-gray-900 mb-4">Konum</h2>
+                <div class="w-full h-72 rounded-2xl overflow-hidden border border-gray-100 shadow-sm relative">
+                    <iframe width="100%" height="100%" frameborder="0" style="border:0"
+                            src="@mapEmbedUrl" allowfullscreen loading="lazy">
+                    </iframe>
+                    <div class="absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur-sm px-4 py-2.5 rounded-xl shadow border border-white flex justify-between items-center">
+                        <span class="text-sm font-bold text-gray-800 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 bg-primary rounded-full animate-pulse"></span>
+                            @d.City
+                        </span>
+                        <a href="@mapOpenUrl" target="_blank" class="text-primary font-bold text-sm hover:underline">Haritada Aç</a>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        @* Rezervasyon Widget *@
+        <div class="col-span-12 lg:col-span-4">
+            <div class="sticky top-24 space-y-4">
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-lg p-6">
+
+                    @if (d.ReviewScore > 0)
+                    {
+                        <div class="flex items-center gap-3 mb-5 pb-5 border-b border-gray-50">
+                            <span class="text-3xl font-black text-primary">@d.ReviewScore.ToString("0.0")</span>
+                            <div>
+                                <p class="font-bold text-gray-800">@d.ReviewScoreWord</p>
+                                <p class="text-xs text-gray-400">@d.ReviewCount.ToString("N0") değerlendirme</p>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="space-y-2 mb-5">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="bg-gray-50 rounded-xl p-3">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Giriş</p>
+                                <p class="text-sm font-bold text-gray-800">@Model.CheckIn</p>
+                            </div>
+                            <div class="bg-gray-50 rounded-xl p-3">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Çıkış</p>
+                                <p class="text-sm font-bold text-gray-800">@Model.CheckOut</p>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 rounded-xl p-3">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Misafirler</p>
+                            <p class="text-sm font-bold text-gray-800">@Model.Adults Yetişkin</p>
+                        </div>
+                    </div>
+
+                    <a href="@d.BookingUrl" target="_blank"
+                       class="w-full bg-primary text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity shadow-md">
+                        <span class="material-symbols-outlined text-sm">open_in_new</span>
+                        Booking.com'da Gör
+                    </a>
+                    <p class="text-center text-xs text-gray-400 mt-3">Booking.com üzerinden rezervasyon yapabilirsiniz</p>
+                </div>
+
+                <div class="bg-blue-50 rounded-2xl p-5 flex items-center gap-4 border border-blue-100">
+                    <div class="w-11 h-11 rounded-full bg-white flex items-center justify-center text-primary flex-shrink-0 shadow-sm">
+                        <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">verified</span>
+                    </div>
+                    <div>
+                        <h5 class="font-bold text-blue-900 text-sm">Doğrulanmış Tesis</h5>
+                        <p class="text-xs text-blue-700 mt-0.5">Booking.com garantili otel bilgileri</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@* Lightbox *@
+<div id="lightbox" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-black/95" onclick="closeLightbox()">
+    <button class="absolute top-6 right-6 text-white/60 hover:text-white transition-colors z-10" onclick="closeLightbox()">
+        <span class="material-symbols-outlined text-[36px]">close</span>
+    </button>
+    <div id="lb-counter" class="absolute top-6 left-1/2 -translate-x-1/2 text-white/60 text-sm font-medium"></div>
+    <div class="max-w-5xl w-full px-16 relative" onclick="event.stopPropagation()">
+        <img id="lb-img" class="w-full max-h-[85vh] object-contain rounded-xl transition-opacity duration-200" src="" alt="" />
+        <button class="absolute left-0 top-1/2 -translate-y-1/2 text-white/70 hover:text-white" onclick="shiftPhoto(-1)">
+            <span class="material-symbols-outlined text-[56px]">chevron_left</span>
+        </button>
+        <button class="absolute right-0 top-1/2 -translate-y-1/2 text-white/70 hover:text-white" onclick="shiftPhoto(1)">
+            <span class="material-symbols-outlined text-[56px]">chevron_right</span>
+        </button>
+    </div>
+</div>
+
+<script>
+    const hotelPhotos = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(photoUrls));
+    let currentIndex = 0;
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbCount = document.getElementById('lb-counter');
+
+    function openLightbox(index) {
+        currentIndex = Math.max(0, Math.min(index, hotelPhotos.length - 1));
+        lbImg.src = hotelPhotos[currentIndex];
+        lbCount.textContent = `${currentIndex + 1} / ${hotelPhotos.length}`;
+        lb.classList.replace('hidden', 'flex');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+        lb.classList.replace('flex', 'hidden');
+        document.body.style.overflow = '';
+    }
+
+    function shiftPhoto(dir) {
+        lbImg.style.opacity = '0';
+        setTimeout(() => {
+            currentIndex = (currentIndex + dir + hotelPhotos.length) % hotelPhotos.length;
+            lbImg.src = hotelPhotos[currentIndex];
+            lbCount.textContent = `${currentIndex + 1} / ${hotelPhotos.length}`;
+            lbImg.style.opacity = '1';
+        }, 150);
+    }
+
+    function toggleDesc() {
+        document.getElementById('descShort')?.classList.toggle('hidden');
+        document.getElementById('descFull')?.classList.toggle('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (!lb.classList.contains('flex')) return;
+        if (e.key === 'ArrowRight') shiftPhoto(1);
+        if (e.key === 'ArrowLeft') shiftPhoto(-1);
+        if (e.key === 'Escape') closeLightbox();
+    });
+</script>

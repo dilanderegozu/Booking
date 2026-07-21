@@ -1,13 +1,9 @@
 ﻿using HotelCore.BusinessLayer.Abstract;
 using HotelCore.DtoLayer.BookingDtos;
 using HotelCore.DtoLayer.External;
-using HotelCoreRapid.BusinessLayer.Concrete;
 using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace HotelCore.BusinessLayer.Concrete
+namespace HotelCoreRapid.BusinessLayer.Concrete
 {
     public class HotelService : IHotelService
     {
@@ -23,19 +19,9 @@ namespace HotelCore.BusinessLayer.Concrete
         {
             var url = $"https://{Host}/api/v1/hotels/searchDestination?query={Uri.EscapeDataString(cityName)}";
             var json = await _httpClient.GetStringAsync(url);
-            Console.WriteLine(json); // GEÇİCİ — gerçek cevabı görmek için
+
             dynamic parsed = JsonConvert.DeserializeObject(json)!;
             return parsed?.data?[0]?.dest_id?.ToString();
-        }
-
-        public Task<HotelDetailDto> GetHotelDetailAsync(int hotelId)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<List<HotelReviewDto>> GetHotelReviewsAsync(int hotelId)
-        {
-            throw new NotImplementedException();
         }
 
         public async Task<HotelListResultDto> SearchHotelsAsync(HotelSearchDto criteria)
@@ -51,18 +37,57 @@ namespace HotelCore.BusinessLayer.Concrete
                       $"&languagecode=tr";
 
             var json = await _httpClient.GetStringAsync(url);
-
             var raw = JsonConvert.DeserializeObject<BookingHotelSearchResponse>(json);
 
             if (raw?.Data == null)
-                return new HotelListResultDto(); // API boş/hatalı cevap verirse, boş liste dön, patlama
+                return new HotelListResultDto();
 
             return HotelMapper.ToResultDto(raw);
         }
 
-        // GetHotelDetailAsync, GetHotelReviewsAsync — HotelDetailDto/HotelReviewDto
-        // dolduğunda birlikte yazacağız, şimdilik interface'te olsalar bile
-        // buraya henüz eklemedim, sırası gelince ekleriz.
+        public async Task<HotelDetailDto> GetHotelDetailAsync(int hotelId, string checkIn, string checkOut, int adults)
+        {
+            var url = $"https://{Host}/api/v1/hotels/getHotelDetails" +
+                      $"?hotel_id={hotelId}" +
+                      $"&arrival_date={checkIn}" +
+                      $"&departure_date={checkOut}" +
+                      $"&adults={adults}" +
+                      $"&currency_code=USD" +
+                      $"&languagecode=en-us";
+
+            var json = await _httpClient.GetStringAsync(url);
+            var raw = JsonConvert.DeserializeObject<BookingHotelDetailResponse>(json);
+
+            if (raw?.Data == null)
+                return new HotelDetailDto();
+
+            return HotelMapper.ToDetailDto(raw);
+        }
+
+        public async Task<List<HotelReviewDto>> GetHotelReviewsAsync(int hotelId)
+        {
+            var url = $"https://{Host}/api/v1/hotels/getHotelReviews?hotel_id={hotelId}&languagecode=en-us&sort_option_id=sort_most_relevant";
+            var json = await _httpClient.GetStringAsync(url);
+            var raw = JsonConvert.DeserializeObject<BookingHotelReviewsResponse>(json);
+            return HotelMapper.ToReviewDtos(raw ?? new BookingHotelReviewsResponse());
+        }
+        public Task<HotelDetailDto> GetHotelDetailAsync(int hotelId)
+        {
+            throw new NotImplementedException();
+        }
+        public async Task<List<string>> GetHotelPhotosAsync(int hotelId)
+        {
+            var url = $"https://{Host}/api/v1/hotels/getHotelPhotos?hotel_id={hotelId}";
+            var json = await _httpClient.GetStringAsync(url);
+            var raw = JsonConvert.DeserializeObject<BookingHotelPhotosResponse>(json);
+            return raw?.Data?.Select(p => p.Url).ToList() ?? new List<string>();
+        }
+        public async Task<string> GetHotelDescriptionAsync(int hotelId)
+        {
+            var url = $"https://{Host}/api/v1/hotels/getDescriptionAndInfo?hotel_id={hotelId}&languagecode=en-us";
+            var json = await _httpClient.GetStringAsync(url);
+            var raw = JsonConvert.DeserializeObject<BookingHotelDescriptionResponse>(json);
+            return HotelMapper.ExtractAboutText(raw ?? new BookingHotelDescriptionResponse());
+        }
     }
 }
-  

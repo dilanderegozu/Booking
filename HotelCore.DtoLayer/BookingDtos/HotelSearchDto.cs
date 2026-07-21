@@ -27,14 +27,18 @@ namespace HotelCore.DtoLayer.BookingDtos
 
         public int Rooms { get; set; } = 2;
     }
-    public class HotelDetailDto
-    {
-        // İçini, getHotelDetails endpoint'inin gerçek JSON'unu görünce dolduracağız
-    }
+
 
     public class HotelReviewDto
     {
-        // İçini, getHotelReviews endpoint'inin gerçek JSON'unu görünce dolduracağız
+        public string Title { get; set; } = string.Empty;
+        public string Text { get; set; } = string.Empty;
+        public string Pros { get; set; } = string.Empty;
+        public string Cons { get; set; } = string.Empty;
+        public double Score { get; set; }
+        public DateTime Date { get; set; }
+        public string ReviewerName { get; set; } = string.Empty;
+        public string ReviewerType { get; set; } = string.Empty;
     }
-   
+
 }

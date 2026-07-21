@@ -80,5 +80,31 @@ namespace HotelCore.WebUI.Controllers
                 Results = pagedResult
             });
         }
+        [HttpGet]
+        public async Task<IActionResult> Detail(int id, string? checkIn, string? checkOut, int adults = 2)
+        {
+            var ci = checkIn ?? DateTime.Today.ToString("yyyy-MM-dd");
+            var co = checkOut ?? DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
+
+            var detail = await _hotelService.GetHotelDetailAsync(id, ci, co, adults);
+            var reviews = await _hotelService.GetHotelReviewsAsync(id);
+            var photos = await _hotelService.GetHotelPhotosAsync(id);
+            if (photos.Any())
+                detail.Photos = photos;
+
+            var about = await _hotelService.GetHotelDescriptionAsync(id);
+            if (!string.IsNullOrWhiteSpace(about))
+                detail.About = about;
+            var viewModel = new HotelDetailPageViewModel
+            {
+                Detail = detail,
+                Reviews = reviews,
+                CheckIn = ci,
+                CheckOut = co,
+                Adults = adults
+            };
+
+            return View(viewModel);
+        }
     }
 }

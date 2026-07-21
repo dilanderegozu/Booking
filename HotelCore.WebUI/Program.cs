@@ -1,5 +1,5 @@
 using HotelCore.BusinessLayer.Abstract;
-using HotelCore.BusinessLayer.Concrete;
+using HotelCoreRapid.BusinessLayer.Concrete;
 
 var builder = WebApplication.CreateBuilder(args);
 

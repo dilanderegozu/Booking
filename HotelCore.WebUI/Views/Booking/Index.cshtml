@@ -235,7 +235,11 @@
                                         <span class="dc-hotel-card__approx">(≈@hotel.Price.Currency)</span>
                                     </div>
                                     <a class="dc-btn dc-btn--primary dc-btn--sm"
-                                       asp-controller="Hotel" asp-action="Detail" asp-route-id="@hotel.HotelId">
+                                       asp-controller="Booking" asp-action="Detail"
+                                       asp-route-id="@hotel.HotelId"
+                                       asp-route-checkIn="@s?.CheckIn?.ToString("yyyy-MM-dd")"
+                                       asp-route-checkOut="@s?.CheckOut?.ToString("yyyy-MM-dd")"
+                                       asp-route-adults="@s?.Adults">
                                         İncele →
                                     </a>
                                 </div>

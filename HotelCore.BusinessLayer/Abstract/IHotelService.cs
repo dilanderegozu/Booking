@@ -9,7 +9,10 @@ namespace HotelCore.BusinessLayer.Abstract
     {
         Task<string?> GetDestinationIdAsync(string cityName);       
         Task<HotelListResultDto> SearchHotelsAsync(HotelSearchDto criteria);
-        Task<HotelDetailDto> GetHotelDetailAsync(int hotelId);
+        Task<HotelDetailDto> GetHotelDetailAsync(int hotelId, string checkIn, string checkOut, int adults);
         Task<List<HotelReviewDto>> GetHotelReviewsAsync(int hotelId);
+        Task<List<string>> GetHotelPhotosAsync(int hotelId);
+        Task<string> GetHotelDescriptionAsync(int hotelId);
+
     }
 }
