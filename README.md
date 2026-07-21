@@ -1,4 +1,4 @@
-# HotelCore (Digital Concierge / StaySphere)
+#  StaySphere
 
 Lüks otel arama ve rezervasyon yönlendirme platformu. Gerçek otel verileri **RapidAPI üzerinden Booking.com API'si** ile canlı olarak çekilir; proje kendi rezervasyon işlemi yapmaz, kullanıcıyı Booking.com'a yönlendirir.
 
