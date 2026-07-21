@@ -24,6 +24,103 @@ Lüks otel arama ve rezervasyon yönlendirme platformu. Gerçek otel verileri **
 ## Genel Bakış
 
 Kullanıcı bir şehir/rota, tarih aralığı ve misafir sayısı girerek otel arar. Sonuçlar filtrelenebilir, sıralanabilir ve sayfalanabilir şekilde listelenir. Bir otele tıklandığında; fotoğraf galerisi, otel açıklaması, olanaklar, check-in/check-out saatleri, misafir yorumları ve harita konumu içeren detaylı bir sayfa açılır. Nihai rezervasyon işlemi Booking.com üzerinden tamamlanır.
+## Sayfalar ve Akış
+
+### 1. Anasayfa (`/` → `HomeController.Index`)
+
+- Hero görseli + arama formu (Rota, Giriş/Çıkış tarihi, Yetişkin, Çocuk, Oda)
+- "Neden [Marka]?" bölümü (Roma rakamlı, concierge-tarzı liste)
+- CTA banner
+
+Form submit edildiğinde `BookingController.Index`'e GET isteği gönderir.
+<img width="1890" height="914" alt="Ekran görüntüsü 2026-07-21 233252" src="https://github.com/user-attachments/assets/9a75f02e-9761-45db-bb02-218c2d1a8a9e" />
+<img width="1895" height="911" alt="Ekran görüntüsü 2026-07-21 233300" src="https://github.com/user-attachments/assets/813b4a0f-d52d-49c6-8aca-d8811422df4b" />
+<img width="1128" height="251" alt="Ekran görüntüsü 2026-07-21 234516" src="https://github.com/user-attachments/assets/989baced-cb31-4a11-9c6f-60d3f24b5e61" />
+
+### 2. Arama Sonuçları (`/Booking?destination=...` → `BookingController.Index`)
+
+- Sol sidebar: fiyat aralığı, yıldız sayısı, minimum puan, sıralama filtreleri (form olarak, query string'e yansır)
+- Sağda 6'şar otel gösteren kart grid'i + sayfalama
+- Her kart: fotoğraf, puan rozeti, isim, şehir/ülke, yıldız, gecelik fiyat, "İncele" butonu
+
+Filtreleme ve sayfalama **sunucu tarafında** (`BookingController.Index` içinde LINQ ile), API'den gelen tam listeyi süzerek yapılır.
+<img width="1887" height="908" alt="Ekran görüntüsü 2026-07-21 234541" src="https://github.com/user-attachments/assets/65a7ea75-2917-4862-adf2-3fd2755f2467" />
+<img width="1890" height="907" alt="Ekran görüntüsü 2026-07-21 234604" src="https://github.com/user-attachments/assets/f61371cf-d6ee-48df-ac4d-ef3ac9e8119e" />
+<img width="1894" height="914" alt="Ekran görüntüsü 2026-07-21 234631" src="https://github.com/user-attachments/assets/6ff95765-48e2-40a2-b0f0-60050359ee1c" />
+<img width="1892" height="919" alt="Ekran görüntüsü 2026-07-21 234648" src="https://github.com/user-attachments/assets/10c1c8bb-3daa-42b0-b74a-b83cc17c5f21" />
+
+### 3. Otel Detayı (`/Booking/Detail/{id}` → `BookingController.Detail`)
+
+- Fotoğraf galerisi + lightbox (tam ekran gezinme)
+- Otel hakkında (kısaltılmış + "Devamını oku")
+- Olanaklar grid'i
+- Check-in / Check-out kutuları
+- Misafir yorumları (yazar, tarih, puan, artı/eksi)
+- Google Maps gömülü harita
+- Sağ sidebar: puan özeti, tarih/misafir bilgisi, "Booking.com'da Gör" butonu
+<img width="1891" height="915" alt="Ekran görüntüsü 2026-07-22 004652" src="https://github.com/user-attachments/assets/49901b62-621f-453b-9b4f-fa6986972c5d" />
+<img width="1888" height="912" alt="Ekran görüntüsü 2026-07-22 004700" src="https://github.com/user-attachments/assets/94e0bc79-e64b-458f-b882-625661dc9ff6" />
+<img width="1885" height="907" alt="Ekran görüntüsü 2026-07-22 004707" src="https://github.com/user-attachments/assets/64e3f2e9-4143-4a12-a1dd-366bb0c7e7f8" />
+<img width="1893" height="914" alt="Ekran görüntüsü 2026-07-22 004716" src="https://github.com/user-attachments/assets/6ac56145-95e3-4877-be53-70246bd8e581" />
+
+## DTO Katmanı
+
+### Girdi DTO'su
+
+```csharp
+public class HotelSearchDto
+{
+    public string Destination { get; set; }
+    public string? DestId { get; set; }
+    public DateOnly? CheckIn { get; set; }
+    public DateOnly? CheckOut { get; set; }
+    public int Adults { get; set; } = 2;
+    public int Children { get; set; } = 0;
+    public int Rooms { get; set; } = 2;
+}
+```
+
+### Liste DTO'su
+
+```csharp
+public class HotelListItemDto
+{
+    public int HotelId { get; set; }
+    public string Name { get; set; }
+    public string City { get; set; }
+    public string CountryName { get; set; }
+    public int StarRating { get; set; }
+    public double ReviewScore { get; set; }
+    public string ReviewScoreWord { get; set; }
+    public PriceDto Price { get; set; }
+    public string ThumbnailUrl { get; set; }
+    // ...
+}
+```
+
+### Detay DTO'su
+
+```csharp
+public class HotelDetailDto
+{
+    public string Name { get; set; }
+    public string About { get; set; }
+    public List<string> Photos { get; set; }
+    public List<HotelFacilityDto> Facilities { get; set; }
+    public string CheckInFrom { get; set; }
+    public string CheckOutUntil { get; set; }
+    public string BookingUrl { get; set; }
+    // ...
+}
+```
+
+## Bilinen Sınırlamalar
+
+- **Adres bilgisi liste sayfasında yok.** `searchHotels` cevabı tam sokak adresi döndürmüyor; bu yüzden liste kartlarında sadece şehir/ülke gösterilir, tam adres yalnızca detay sayfasında (`getHotelDetails`) mevcuttur.
+- **Otel açıklaması bazı oteller için boş gelebilir.** `getDescriptionAndInfo` her otel için dolu içerik döndürmüyor (özellikle daha az bilinen/küçük tesisler); bu durumda "Bu otel için açıklama bulunmuyor." mesajı gösterilir.
+- **Çocuk yaşı bilgisi basitleştirildi.** API `children_age` (her çocuğun yaşı) parametresi bekliyor; form şu an sadece çocuk sayısı alıyor.
+- **Filtreleme ve sayfalama, API'den gelen tek sayfalık sonuç üzerinde yapılıyor** (RapidAPI'nin kendi sayfalama/filtre parametreleri kullanılmıyor); büyük sonuç kümelerinde bu yaklaşım tüm veriyi kapsamayabilir.
+- **Fiyatlar gerçek zamanlı ama para birimi/vergi kuralları basitleştirilmiştir**, nihai fiyat/rezervasyon her zaman Booking.com üzerinden teyit edilmelidir.
 
 ## Mimari
 
@@ -196,112 +293,4 @@ dotnet run --project HotelCore.WebUI
 
 Tarayıcıda `https://localhost:xxxx` adresine gidin.
 
-## Sayfalar ve Akış
 
-### 1. Anasayfa (`/` → `HomeController.Index`)
-
-- Hero görseli + arama formu (Rota, Giriş/Çıkış tarihi, Yetişkin, Çocuk, Oda)
-- "Neden [Marka]?" bölümü (Roma rakamlı, concierge-tarzı liste)
-- CTA banner
-
-Form submit edildiğinde `BookingController.Index`'e GET isteği gönderir.
-<img width="1890" height="914" alt="Ekran görüntüsü 2026-07-21 233252" src="https://github.com/user-attachments/assets/9a75f02e-9761-45db-bb02-218c2d1a8a9e" />
-<img width="1895" height="911" alt="Ekran görüntüsü 2026-07-21 233300" src="https://github.com/user-attachments/assets/813b4a0f-d52d-49c6-8aca-d8811422df4b" />
-<img width="1128" height="251" alt="Ekran görüntüsü 2026-07-21 234516" src="https://github.com/user-attachments/assets/989baced-cb31-4a11-9c6f-60d3f24b5e61" />
-
-### 2. Arama Sonuçları (`/Booking?destination=...` → `BookingController.Index`)
-
-- Sol sidebar: fiyat aralığı, yıldız sayısı, minimum puan, sıralama filtreleri (form olarak, query string'e yansır)
-- Sağda 6'şar otel gösteren kart grid'i + sayfalama
-- Her kart: fotoğraf, puan rozeti, isim, şehir/ülke, yıldız, gecelik fiyat, "İncele" butonu
-
-Filtreleme ve sayfalama **sunucu tarafında** (`BookingController.Index` içinde LINQ ile), API'den gelen tam listeyi süzerek yapılır.
-<img width="1887" height="908" alt="Ekran görüntüsü 2026-07-21 234541" src="https://github.com/user-attachments/assets/65a7ea75-2917-4862-adf2-3fd2755f2467" />
-<img width="1890" height="907" alt="Ekran görüntüsü 2026-07-21 234604" src="https://github.com/user-attachments/assets/f61371cf-d6ee-48df-ac4d-ef3ac9e8119e" />
-<img width="1894" height="914" alt="Ekran görüntüsü 2026-07-21 234631" src="https://github.com/user-attachments/assets/6ff95765-48e2-40a2-b0f0-60050359ee1c" />
-<img width="1892" height="919" alt="Ekran görüntüsü 2026-07-21 234648" src="https://github.com/user-attachments/assets/10c1c8bb-3daa-42b0-b74a-b83cc17c5f21" />
-
-### 3. Otel Detayı (`/Booking/Detail/{id}` → `BookingController.Detail`)
-
-- Fotoğraf galerisi + lightbox (tam ekran gezinme)
-- Otel hakkında (kısaltılmış + "Devamını oku")
-- Olanaklar grid'i
-- Check-in / Check-out kutuları
-- Misafir yorumları (yazar, tarih, puan, artı/eksi)
-- Google Maps gömülü harita
-- Sağ sidebar: puan özeti, tarih/misafir bilgisi, "Booking.com'da Gör" butonu
-<img width="1891" height="915" alt="Ekran görüntüsü 2026-07-22 004652" src="https://github.com/user-attachments/assets/49901b62-621f-453b-9b4f-fa6986972c5d" />
-<img width="1888" height="912" alt="Ekran görüntüsü 2026-07-22 004700" src="https://github.com/user-attachments/assets/94e0bc79-e64b-458f-b882-625661dc9ff6" />
-<img width="1885" height="907" alt="Ekran görüntüsü 2026-07-22 004707" src="https://github.com/user-attachments/assets/64e3f2e9-4143-4a12-a1dd-366bb0c7e7f8" />
-<img width="1893" height="914" alt="Ekran görüntüsü 2026-07-22 004716" src="https://github.com/user-attachments/assets/6ac56145-95e3-4877-be53-70246bd8e581" />
-
-## DTO Katmanı
-
-### Girdi DTO'su
-
-```csharp
-public class HotelSearchDto
-{
-    public string Destination { get; set; }
-    public string? DestId { get; set; }
-    public DateOnly? CheckIn { get; set; }
-    public DateOnly? CheckOut { get; set; }
-    public int Adults { get; set; } = 2;
-    public int Children { get; set; } = 0;
-    public int Rooms { get; set; } = 2;
-}
-```
-
-### Liste DTO'su
-
-```csharp
-public class HotelListItemDto
-{
-    public int HotelId { get; set; }
-    public string Name { get; set; }
-    public string City { get; set; }
-    public string CountryName { get; set; }
-    public int StarRating { get; set; }
-    public double ReviewScore { get; set; }
-    public string ReviewScoreWord { get; set; }
-    public PriceDto Price { get; set; }
-    public string ThumbnailUrl { get; set; }
-    // ...
-}
-```
-
-### Detay DTO'su
-
-```csharp
-public class HotelDetailDto
-{
-    public string Name { get; set; }
-    public string About { get; set; }
-    public List<string> Photos { get; set; }
-    public List<HotelFacilityDto> Facilities { get; set; }
-    public string CheckInFrom { get; set; }
-    public string CheckOutUntil { get; set; }
-    public string BookingUrl { get; set; }
-    // ...
-}
-```
-
-## Bilinen Sınırlamalar
-
-- **Adres bilgisi liste sayfasında yok.** `searchHotels` cevabı tam sokak adresi döndürmüyor; bu yüzden liste kartlarında sadece şehir/ülke gösterilir, tam adres yalnızca detay sayfasında (`getHotelDetails`) mevcuttur.
-- **Otel açıklaması bazı oteller için boş gelebilir.** `getDescriptionAndInfo` her otel için dolu içerik döndürmüyor (özellikle daha az bilinen/küçük tesisler); bu durumda "Bu otel için açıklama bulunmuyor." mesajı gösterilir.
-- **Çocuk yaşı bilgisi basitleştirildi.** API `children_age` (her çocuğun yaşı) parametresi bekliyor; form şu an sadece çocuk sayısı alıyor.
-- **Filtreleme ve sayfalama, API'den gelen tek sayfalık sonuç üzerinde yapılıyor** (RapidAPI'nin kendi sayfalama/filtre parametreleri kullanılmıyor); büyük sonuç kümelerinde bu yaklaşım tüm veriyi kapsamayabilir.
-- **Fiyatlar gerçek zamanlı ama para birimi/vergi kuralları basitleştirilmiştir**, nihai fiyat/rezervasyon her zaman Booking.com üzerinden teyit edilmelidir.
-
-## Yol Haritası
-
-- [ ] Çocuk yaşı girişini forma eklemek (`children_age` parametresi tam desteklenecek)
-- [ ] Filtreleme/sıralamayı RapidAPI'nin kendi parametreleriyle (sunucu tarafında, tüm sonuç kümesi üzerinde) yapmak
-- [ ] "Öne Çıkan Özellikler" (kahvaltı dahil, ücretsiz iptal vb.) bölümünü detay sayfasına eklemek
-- [ ] Favoriye ekleme ("Kaydet") işlevselliği
-- [ ] Kullanıcı hesabı / geçmiş aramalar
-
----
-
-*Bu README, projenin RapidAPI (Booking.com) entegrasyonuyla ASP.NET Core MVC + Business Layer + DTO Layer mimarisinde geliştirilme sürecini yansıtır.*
